@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>Brain Video Downloader</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#263650;--muted:#9aabc3;--accent:#6ee7b7;--text:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--text);background:radial-gradient(ellipse at 50% 0,#1a3150 0,transparent 55%),var(--bg);display:grid;place-items:center;padding:24px}
+main{width:min(100%,680px)}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#6ee7b7,#38bdf8);display:grid;place-items:center;color:#071321;font-weight:900;font-size:23px}.brand strong{font-size:20px;letter-spacing:.2px}.brand small{display:block;color:var(--muted)}
+.card{background:rgba(18,29,48,.94);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,38px);box-shadow:0 24px 70px #0005}
+h1{font-size:clamp(27px,5vw,38px);line-height:1.15;margin:0 0 10px}p{color:var(--muted);margin:0 0 24px}.field-label{display:block;font-weight:650;margin:0 0 9px}
+input{width:100%;padding:16px;border:1px solid #344761;border-radius:13px;background:#0b1423;color:var(--text);font-size:16px;outline:none}input:focus{border-color:var(--accent);box-shadow:0 0 0 3px #6ee7b722}
+.actions{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}button,.download{border:0;border-radius:12px;padding:14px 19px;font-weight:750;font-size:15px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}.primary{background:var(--accent);color:#062018;flex:1}.secondary{background:#263650;color:var(--text)}
+#result{display:none;margin-top:18px;padding:15px;border:1px solid var(--line);border-radius:13px;background:#0b1423}#result.show{display:block}#message{color:var(--muted);font-size:14px;margin-bottom:12px}.download{background:#263650;color:white;width:100%}
+.note{font-size:13px;margin:20px 0 0;color:var(--muted)}footer{text-align:center;color:#71839d;font-size:12px;margin-top:20px}
+@media(max-width:480px){.actions{flex-direction:column}.primary,.secondary{width:100%}}
+</style>
+</head>
+<body>
+<main>
+ <div class="brand"><div class="logo">B</div><div><strong>Brain Video Downloader</strong><small>Your simple media download page</small></div></div>
+ <section class="card">
+  <h1>Download your videos</h1>
+  <p>Paste a direct link to a video or media file that you own or are authorised to download.</p>
+  <label class="field-label" for="url">Video or media URL</label>
+  <input id="url" type="url" placeholder="https://example.com/my-video.mp4" autocomplete="url" inputmode="url">
+  <div class="actions"><button class="primary" id="go">Get download link</button><button class="secondary" id="clear" type="button">Clear</button></div>
+  <div id="result" aria-live="polite"><div id="message"></div><a id="download" class="download" target="_blank" rel="noopener">Open media link</a></div>
+  <p class="note">This first version works with direct media-file URLs. It does not extract videos from YouTube or bypass platform restrictions. Some websites block downloads from other sites; in that case, use the provider's official download option.</p>
+ </section>
+ <footer>Brain Video Downloader · Personal project</footer>
+</main>
+<script>
+const input=document.getElementById('url'),result=document.getElementById('result'),message=document.getElementById('message'),link=document.getElementById('download');
+document.getElementById('go').addEventListener('click',()=>{
+ const raw=input.value.trim();
+ let parsed;
+ try{parsed=new URL(raw)}catch{message.textContent='Please enter a valid full URL starting with https:// or http://';result.classList.add('show');link.style.display='none';return}
+ if(!['http:','https:'].includes(parsed.protocol)){message.textContent='Only HTTP and HTTPS links are supported.';result.classList.add('show');link.style.display='none';return}
+ link.href=parsed.href;link.style.display='inline-flex';message.textContent='Your link is ready. The media will open in a new tab; use your browser’s download option if available.';link.textContent='Open media link';result.classList.add('show');
+});
+document.getElementById('clear').addEventListener('click',()=>{input.value='';result.classList.remove('show');input.focus()});
+input.addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('go').click()});
+</script>
+</body>
+</html>
